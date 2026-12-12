@@ -265,7 +265,7 @@ ${CHK.map((c,i)=>'  ['+(S.ck[i]?'x':' ')+'] '+c).join('\n')}
 try{localStorage.setItem('smc_strategy',JSON.stringify(S))}catch(e){}}
 let T,D=[],ix=0,pos=null,tr=[],bal=10000,spd=0;
 const C=(x,o,h,l,c)=>{const k=c<o?'#26a69a':'#ef5350';return `<line x1="${x}" x2="${x}" y1="${h}" y2="${l}" stroke="${k}" stroke-width="2"/><rect x="${x-6}" y="${Math.min(o,c)}" width="12" height="${Math.abs(c-o)||1}" fill="${k}"/>`};
-const SV=b=>`<svg viewBox="0 0 320 150" role="img" style="width:100%;max-width:560px;margin-top:10px;background:var(--bg);border:1px solid var(--bd);border-radius:10px">${b}</svg>`;
+const SV=b=>`<svg viewBox="0 0 320 150" role="img" aria-label="Схема свечного графика" style="width:100%;max-width:560px;margin-top:10px;background:var(--panel-2);border:1px solid var(--bd);border-radius:10px"><title>Схема свечного графика</title><defs><pattern id="chartGrid" width="32" height="30" patternUnits="userSpaceOnUse"><path d="M 32 0 L 0 0 0 30" fill="none" stroke="var(--bd)" stroke-width=".7"/></pattern></defs><rect width="320" height="150" fill="url(#chartGrid)"/>${b}</svg>`;
 const tx=(x,y,t,a='')=>`<text x="${x}" y="${y}" ${a}>${t}</text>`;
 const ln=(a,b,c,d,k)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${k}" stroke-dasharray="4 3"/>`;
 const cap=t=>`<p class="cap">${t}</p>`;
@@ -284,7 +284,8 @@ function gen(s){
   n--;
   const o=p,shock=r()<.04?(r()-.5)*1.3:0,c=o+dr+(r()-.5)*.42+shock;
   const wick=r()*.22;
-  d.push([o,Math.max(o,c)+wick,Math.min(o,c)-wick,c]);p=c;
+  const volume=35+r()*60+Math.abs(c-o)*120+Math.abs(shock)*100;
+  d.push([o,Math.max(o,c)+wick,Math.min(o,c)-wick,c,volume]);p=c;
  }
  return d;
 }
@@ -346,22 +347,78 @@ function ui(){
  $('by').disabled=$('se').disabled=!!pos;
  $('cl').disabled=!pos;$('nw').disabled=!!pos;
 }
-function draw(){const cv=$('cv');if(!cv)return;const w=cv.clientWidth,h=320,d=devicePixelRatio||1;cv.width=w*d;cv.height=h*d;const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);const N=NB,v=D.slice(Math.max(0,ix-N+1),ix+1);let hi=Math.max(...v.map(b=>b[1])),lo=Math.min(...v.map(b=>b[2]));if(pos){hi=Math.max(hi,pos.tp,pos.sl);lo=Math.min(lo,pos.tp,pos.sl)}const m=(hi-lo)*.05;hi+=m;lo-=m;const y=p=>h*(hi-p)/(hi-lo),bw=(w-46)/(N+2),tc=getComputedStyle(document.body).color;VW={s:Math.max(0,ix-N+1),bw,hi,lo,h};g.font='11px system-ui';
-for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4;g.globalAlpha=.15;g.fillStyle=tc;g.fillRect(0,y(p),w-44,1);g.globalAlpha=.7;g.fillText(p.toFixed(2),w-42,y(p)+4)}g.globalAlpha=1;
-v.forEach((b,i)=>{const x=i*bw+bw/2;g.strokeStyle=g.fillStyle=b[3]>=b[0]?'#26a69a':'#ef5350';g.beginPath();g.moveTo(x,y(b[1]));g.lineTo(x,y(b[2]));g.stroke();g.fillRect(x-bw*.35,y(Math.max(b[0],b[3])),bw*.7,Math.max(1,Math.abs(y(b[0])-y(b[3]))))});
-const hl=(p,k,t)=>{g.strokeStyle=g.fillStyle=k;g.setLineDash([6,4]);g.beginPath();g.moveTo(0,y(p));g.lineTo(w-44,y(p));g.stroke();g.setLineDash([]);g.fillText(t,4,y(p)-3)};
-if(pos){hl(pos.e,tc,'Вход');hl(pos.sl,'#dc2626','Стоп');hl(pos.tp,'#16a34a','Тейк')}
-const X=i=>(i-VW.s)*bw+bw/2;
-[...dr,...(dg?[dg]:[])].forEach(o=>{const d=TL[o.t],x1=X(o.i1),x2=X(o.i2),y1=y(o.p1),y2=y(o.p2);g.strokeStyle=g.fillStyle=d.c;
-if(d.k=='rect'){g.globalAlpha=.22;g.fillRect(x1,y1,x2-x1,y2-y1);g.globalAlpha=1;g.strokeRect(x1,y1,x2-x1,y2-y1);g.fillText(d.l,Math.min(x1,x2)+3,Math.min(y1,y2)+12)}
-else if(d.k=='txt'){g.font='bold 12px system-ui';g.fillText(d.l,x1-10,y1);g.font='11px system-ui'}
-else{g.lineWidth=1.5;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,d.k=='hline'?y1:y2);g.stroke();g.lineWidth=1;if(d.l)g.fillText(d.l,Math.min(x1,x2)+3,y1-4)}})}
-let dr=[],tool='',VW={},dg=null;
+function draw(){
+ const cv=$('cv');if(!cv||!D.length)return;
+ const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;
+ if(w<20||h<80)return;
+ cv.width=Math.round(w*d);cv.height=Math.round(h*d);
+ const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);
+ const start=Math.max(0,ix-NB+1),v=D.slice(start,ix+1),left=10,right=62,top=18,bottom=28,volHeight=44,gap=10;
+ const plotHeight=h-top-bottom-volHeight-gap,plotWidth=w-left-right;
+ let hi=Math.max(...v.map(b=>b[1])),lo=Math.min(...v.map(b=>b[2]));
+ if(pos){hi=Math.max(hi,pos.tp,pos.sl);lo=Math.min(lo,pos.tp,pos.sl)}
+ const pad=Math.max((hi-lo)*.08,.01);hi+=pad;lo-=pad;
+ const y=p=>top+(hi-p)/(hi-lo)*plotHeight,bw=plotWidth/Math.max(1,v.length);
+ const tc=getComputedStyle(document.body).color;
+ VW={s:start,bw,hi,lo,h:plotHeight,top,x0:left,plotWidth};
+ g.clearRect(0,0,w,h);g.font='10px system-ui';g.lineWidth=1;
+
+ for(let i=0;i<=4;i++){
+  const yy=top+plotHeight*i/4,price=hi-(hi-lo)*i/4;
+  g.strokeStyle='rgba(148,163,184,.18)';g.setLineDash([2,4]);g.beginPath();g.moveTo(left,yy);g.lineTo(w-right,yy);g.stroke();g.setLineDash([]);
+  g.fillStyle=tc;g.globalAlpha=.75;g.fillText(price.toFixed(2),w-right+5,yy+3);g.globalAlpha=1;
+ }
+ for(let i=0;i<=4;i++){
+  const xx=left+plotWidth*i/4;
+  g.strokeStyle='rgba(148,163,184,.11)';g.setLineDash([2,5]);g.beginPath();g.moveTo(xx,top);g.lineTo(xx,top+plotHeight+gap+volHeight);g.stroke();g.setLineDash([]);
+  const offset=Math.round((v.length-1)*(1-i/4));
+  g.fillStyle=tc;g.globalAlpha=.7;g.fillText(i===4?'Сейчас':`−${offset}`,xx-10,h-7);g.globalAlpha=1;
+ }
+
+ const maxVol=Math.max(1,...v.map(b=>b[4]||0)),volTop=top+plotHeight+gap,volBase=volTop+volHeight;
+ v.forEach((b,i)=>{
+  const x=left+i*bw+bw/2,up=b[3]>=b[0],color=up?'#35c99a':'#f06473';
+  const bodyTop=y(Math.max(b[0],b[3])),bodyBottom=y(Math.min(b[0],b[3]));
+  g.strokeStyle=color;g.fillStyle=color;g.lineWidth=1;
+  g.beginPath();g.moveTo(x,y(b[1]));g.lineTo(x,y(b[2]));g.stroke();
+  const bodyWidth=Math.max(2,Math.min(11,bw*.66));
+  g.fillRect(x-bodyWidth/2,bodyTop,bodyWidth,Math.max(1.5,bodyBottom-bodyTop));
+  const vh=((b[4]||0)/maxVol)*(volHeight-4);
+  g.globalAlpha=.58;g.fillRect(x-bodyWidth/2,volBase-vh,bodyWidth,vh);g.globalAlpha=1;
+ });
+ g.fillStyle=tc;g.globalAlpha=.7;g.fillText('VOL',left,volTop+10);g.globalAlpha=1;
+
+ const X=i=>left+(i-VW.s)*bw+bw/2;
+ const hl=(p,color,label)=>{
+  const yy=y(p);g.strokeStyle=color;g.fillStyle=color;g.setLineDash([6,4]);g.beginPath();g.moveTo(left,yy);g.lineTo(w-right,yy);g.stroke();g.setLineDash([]);
+  g.font='bold 10px system-ui';g.fillText(label,left+4,yy-4);g.font='10px system-ui';
+ };
+ const last=D[ix][3];
+ g.strokeStyle='#ffb969';g.setLineDash([3,4]);g.beginPath();g.moveTo(left,y(last));g.lineTo(w-right,y(last));g.stroke();g.setLineDash([]);
+ g.fillStyle='#ffb969';g.font='bold 10px system-ui';g.fillText(last.toFixed(2),w-right+5,y(last)-5);g.font='10px system-ui';
+ if(pos){hl(pos.e,'#d7dce5','ВХОД');hl(pos.sl,'#f06473','СТОП');hl(pos.tp,'#35c99a','ТЕЙК')}
+
+ [...dr,...(dg?[dg]:[])].forEach(o=>{
+  const style=TL[o.t],x1=X(o.i1),x2=X(o.i2),y1=y(o.p1),y2=y(o.p2);
+  if(!style)return;g.strokeStyle=g.fillStyle=style.c;
+  if(style.k==='rect'){g.globalAlpha=.2;g.fillRect(x1,y1,x2-x1,y2-y1);g.globalAlpha=1;g.strokeRect(x1,y1,x2-x1,y2-y1);g.fillText(style.l,Math.min(x1,x2)+3,Math.min(y1,y2)+12)}
+  else if(style.k==='txt'){g.font='bold 12px system-ui';g.fillText(style.l,x1-10,y1);g.font='10px system-ui'}
+  else{g.lineWidth=1.5;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,style.k==='hline'?y1:y2);g.stroke();g.lineWidth=1;if(style.l)g.fillText(style.l,Math.min(x1,x2)+3,y1-4)}
+ });
+ if(mouse){
+  const mx=Math.max(left,Math.min(w-right,mouse.x)),my=Math.max(top,Math.min(top+plotHeight,mouse.y));
+  g.strokeStyle='rgba(220,225,235,.6)';g.setLineDash([3,4]);g.beginPath();g.moveTo(mx,top);g.lineTo(mx,top+plotHeight);g.moveTo(left,my);g.lineTo(w-right,my);g.stroke();g.setLineDash([]);
+  const index=Math.max(start,Math.min(ix,Math.round(start+(mx-left)/bw-.5))),bar=D[index];
+  if(bar){g.fillStyle=tc;g.font='10px system-ui';g.fillText(`O ${bar[0].toFixed(2)}  H ${bar[1].toFixed(2)}  L ${bar[2].toFixed(2)}  C ${bar[3].toFixed(2)}  V ${(bar[4]||0).toFixed(0)}`,left+4,12)}
+ }
+}
+let dr=[],tool='',VW={},dg=null,mouse=null;
 const TL={ob:{k:'rect',c:'#3b82f6',l:'OB'},fvg:{k:'rect',c:'#a855f7',l:'FVG'},liq:{k:'hline',c:'#f59e0b',l:'Ликвидность'},tl:{k:'line',c:'#94a3b8',l:''},bos:{k:'txt',c:'#16a34a',l:'BOS'},ch:{k:'txt',c:'#dc2626',l:'CHoCH'},sw:{k:'txt',c:'#f59e0b',l:'Sweep'}};
 function mkTools(){const b=[['','🖱 Курсор'],['ob','OB'],['fvg','FVG'],['liq','Ликвидность'],['tl','Линия'],['bos','BOS'],['ch','CHoCH'],['sw','Sweep']];$('tl').innerHTML='<span style="width:100%;font-size:.85rem;color:var(--mu)">Инструменты разметки: выберите и проведите по графику (прямоугольник, линия) или тапните (метка)</span>'+b.map(([k,t])=>`<button data-k="${k}" class="${k===tool?'on':''}">${t}</button>`).join('')+'<button data-k="u">↩ Отмена</button><button data-k="c">Очистить</button>';$('tl').onclick=e=>{const k=e.target.dataset.k;if(k===undefined)return;if(k=='u')dr.pop();else if(k=='c')dr=[];else tool=k;mkTools();$('cv').style.touchAction=tool?'none':'auto';draw()}}
-function bindCv(){const cv=$('cv');const pt=e=>{const r=cv.getBoundingClientRect();return{i:Math.round(VW.s+(e.clientX-r.left)/VW.bw-.5),p:VW.hi-(e.clientY-r.top)*(VW.hi-VW.lo)/VW.h}};
+function bindCv(){const cv=$('cv');const pt=e=>{const r=cv.getBoundingClientRect();return{i:Math.round(VW.s+(e.clientX-r.left-VW.x0)/VW.bw-.5),p:VW.hi-((e.clientY-r.top-VW.top)/VW.h)*(VW.hi-VW.lo),x:e.clientX-r.left,y:e.clientY-r.top}};
 cv.onpointerdown=e=>{if(!tool)return;const a=pt(e);dg={t:tool,i1:a.i,p1:a.p,i2:a.i,p2:a.p};cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{if(!dg)return;const a=pt(e);dg.i2=a.i;dg.p2=a.p;draw()};
+cv.onpointermove=e=>{const a=pt(e);if(!tool&&e.pointerType==='mouse')mouse=a;if(dg){dg.i2=a.i;dg.p2=a.p}draw()};
+cv.onpointerleave=()=>{mouse=null;if(!dg)draw()};
 cv.onpointerup=()=>{if(!dg)return;dr.push(dg);dg=null;draw()}}
 L.push({t:'10. Разбор и фильтры',h:`<h2>Sweep или настоящий пробой?</h2><div class="tw"><table><tr><th></th><th>Sweep (ложный)</th><th>Настоящий пробой</th></tr><tr><td>Закрытие</td><td>Тело возвращается за уровень</td><td>Тело закрывается за уровнем</td></tr><tr><td>Свеча</td><td>Длинный фитиль</td><td>Импульсное тело</td></tr><tr><td>Дальше</td><td>CHoCH в обратную сторону</td><td>Ретест уровня и продолжение</td></tr></table></div>
 <h3>Breaker Block</h3><p>Order Block, который не удержал цену: его пробили, и слом закрепился. После ретеста зона работает наоборот (бывший бычий OB становится сопротивлением).</p>
