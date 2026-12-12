@@ -10,7 +10,7 @@
 <title>SMC Academy: учимся торговать по Smart Money</title>
 <meta name="claude:search" content="Обучающий сайт по трейдингу методом Smart Money Concepts (SMC/ICT) на русском. Девять уроков: структура рынка, ликвидность, order block, FVG, premium/discount, сессии, риск-менеджмент. Есть конструктор собственной торговой стратегии с чек-листом, калькулятором позиции и сохранением плана.">
 <style>
-:root{box-sizing:border-box;--bg:#090b10;--panel:#11151d;--panel-2:#171c26;--tx:#edf1f7;--mu:#98a2b3;--bd:#252b38;--orange:#ff9d2e;--orange-2:#ffb969;--cyan:#61d7c8;--red:#ff6b78;--green:#55d19a}
+:root{box-sizing:border-box;--bg:#090b10;--panel:#11151d;--panel-2:#171c26;--tx:#edf1f7;--mu:#98a2b3;--bd:#252b38;--orange:#ff9d2e;--orange-2:#ffb969;--ac:var(--orange);--cyan:#61d7c8;--red:#ff6b78;--green:#55d19a}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(circle at 85% 0%,rgba(255,157,46,.10),transparent 24rem),linear-gradient(180deg,#090b10 0,#0b0e14 100%);color:var(--tx);font:16px/1.65 Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
 body.light{--bg:#f4f5f7;--panel:#fff;--panel-2:#f8f9fb;--tx:#171a21;--mu:#667085;--bd:#dde1e8;--cyan:#087f73;background:radial-gradient(circle at 85% 0%,rgba(255,157,46,.12),transparent 24rem),#f4f5f7}
@@ -275,18 +275,77 @@ const DIA={
 3:SV(`<rect x="48" y="92" width="170" height="26" fill="#16a34a" opacity=".22"/>`+C(30,80,75,100,95)+C(55,95,92,118,112)+C(80,112,60,115,65)+C(105,65,30,68,35)+C(130,35,25,55,50)+C(155,50,45,95,92)+C(180,92,85,112,100)+C(205,100,60,105,65)+tx(222,108,'OB')+tx(166,132,'Вход на ретесте')+tx(60,140,'Последняя красная свеча перед импульсом'))+cap('Схема: последняя нисходящая свеча перед сильным ростом, который сломал структуру, это бычий Order Block. Цена возвращается в зону (ретест), от неё идёт вход, стоп ниже зоны.'),
 4:SV(`<rect x="74" y="60" width="80" height="45" fill="var(--ac)" opacity=".25"/>`+C(80,110,105,115,108)+C(110,108,45,110,50)+C(140,50,35,60,40)+ln(74,82,154,82,'var(--tx)')+C(175,40,38,82,75)+C(200,75,40,80,48)+tx(160,100,'FVG')+tx(160,78,'50%'))+cap('Схема: три свечи подряд. Между верхней тенью первой и нижней тенью третьей остаётся «дыра» (FVG). Цена часто возвращается заполнить её хотя бы наполовину, затем продолжает движение.'),
 5:SV(`<rect x="20" y="20" width="280" height="55" fill="#dc2626" opacity=".18"/><rect x="20" y="75" width="280" height="55" fill="#16a34a" opacity=".18"/>`+ln(20,75,300,75,'var(--tx)')+tx(26,36,'PREMIUM: дорого, ищем продажи')+tx(26,122,'DISCOUNT: дёшево, ищем покупки')+tx(200,71,'50% (equilibrium)')+tx(26,146,'Диапазон: от свинг-лоу до свинг-хая'))+cap('Схема: делите диапазон пополам. Для покупок берите зоны ниже середины, для продаж выше. Так вы входите по лучшей цене, а стоп получается короче.')};
-function gen(s){let a=s;const r=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};let p=100,d=[],dr=0,n=0;for(let i=0;i<500;i++){if(!n){n=10+r()*20|0;dr=(r()-.5)*.25}n--;const o=p,c=o+dr+(r()-.5)*.5;d.push([o,Math.max(o,c)+r()*.25,Math.min(o,c)-r()*.25,c]);p=c}return d}
-function sim(){D=gen(Date.now()%99999);ix=80;pos=null;spd=0;
-main.innerHTML=`<article><h2>🎮 Тренажёр: демо-торговля</h2><p>График случайный, будущее скрыто. Найдите структуру, ликвидность и зону входа, откройте сделку, задайте расстояние до стопа и тейка и запустите время. Можно ставить паузу, идти по одной свече и ускорять. Риск на сделку 1% от демо-баланса.</p><div class="tools" id="tl"></div><canvas id="cv" style="width:100%;height:320px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)"></canvas><div class="grid"><div><label>Скорость</label><select id="sp"><option value="1">1 свеча/с</option><option value="3" selected>3 свечи/с</option><option value="10">10 свечей/с</option><option value="30">30 свечей/с</option></select></div><div><label>Стоп: расстояние в цене</label><input id="sd" type="number" step="0.05" value="0.6"></div><div><label>Тейк: расстояние в цене</label><input id="td" type="number" step="0.05" value="1.2"></div></div><p><button class="btn" id="pl">▶ Старт</button> <button class="btn alt" id="n1">+1 свеча</button> <button class="btn alt" id="n10">+10</button> <button class="btn alt" id="nw">Новый график</button> <button class="btn alt" id="zi">＋ Масштаб</button> <button class="btn alt" id="zo">－ Масштаб</button></p><p><button class="btn" id="by">Купить</button> <button class="btn" id="se" style="background:#dc2626;border-color:#dc2626;color:#fff">Продать</button> <button class="btn alt" id="cl">Закрыть сделку</button></p><div class="score" id="stt"></div><pre id="stat"></pre></article>`;
-$('pl').onclick=()=>{spd=spd?0:+$('sp').value;run()};$('sp').onchange=()=>{if(spd){spd=+$('sp').value;run()}};
-$('n1').onclick=step;$('n10').onclick=()=>{for(let i=0;i<10;i++)step()};$('nw').onclick=sim;$('zi').onclick=()=>{NB=Math.max(25,NB-15);draw()};$('zo').onclick=()=>{NB=Math.min(150,NB+15);draw()};
-$('by').onclick=()=>opn(1);$('se').onclick=()=>opn(-1);$('cl').onclick=()=>{if(pos){cls(D[ix][3]);ui();draw()}};
-dr=[];tool='';mkTools();bindCv();ui();draw()}
-function run(){clearInterval(T);if(spd)T=setInterval(step,1000/spd);$('pl').textContent=spd?'⏸ Пауза':'▶ Старт'}
-function opn(d){if(pos)return;const sd=+$('sd').value,td=+$('td').value;if(!(sd>0&&td>0))return;const e=D[ix][3];pos={dir:d,e,sl:e-d*sd,tp:e+d*td,q:bal*.01/sd,risk:bal*.01};ui();draw()}
-function cls(p){const q=(p-pos.e)*pos.dir*pos.q;bal+=q;tr.push([q,q/pos.risk]);pos=null}
-function step(){if(ix>=D.length-1){spd=0;run();return}ix++;const b=D[ix];if(pos){const u=pos.dir>0;if(u?b[2]<=pos.sl:b[1]>=pos.sl)cls(pos.sl);else if(u?b[1]>=pos.tp:b[2]<=pos.tp)cls(pos.tp)}ui();draw()}
-function ui(){sv();const c=D[ix][3];$('stt').textContent=pos?`${pos.dir>0?'Покупка':'Продажа'} от ${pos.e.toFixed(2)} · стоп ${pos.sl.toFixed(2)} · тейк ${pos.tp.toFixed(2)} · сейчас ${((c-pos.e)*pos.dir*pos.q).toFixed(2)} $`:`Цена ${c.toFixed(2)} · позиции нет`;const w=tr.filter(t=>t[0]>0).length,R=tr.reduce((a,t)=>a+t[1],0);$('stat').textContent=`Баланс: ${bal.toFixed(2)} $ · Сделок: ${tr.length} · Винрейт: ${tr.length?Math.round(w/tr.length*100):0}% · Итого: ${R.toFixed(1)}R\n`+tr.slice(-6).map(t=>`${t[0]>0?'✅':'❌'} ${t[1].toFixed(2)}R (${t[0].toFixed(2)} $)`).join('\n')}
+function gen(s){
+ let a=s>>>0;
+ const r=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ let p=100,d=[],dr=0,n=0;
+ for(let i=0;i<500;i++){
+  if(!n){n=12+(r()*25|0);dr=(r()-.5)*.16}
+  n--;
+  const o=p,shock=r()<.04?(r()-.5)*1.3:0,c=o+dr+(r()-.5)*.42+shock;
+  const wick=r()*.22;
+  d.push([o,Math.max(o,c)+wick,Math.min(o,c)-wick,c]);p=c;
+ }
+ return d;
+}
+function sim(){
+ clearInterval(T);spd=0;D=gen(Date.now()%999999);ix=80;pos=null;
+ main.innerHTML=`<article><h2>🎮 Практический тренажёр</h2><p>Тренируйтесь на синтетическом BTC-графике: видна только уже закрытая история, следующие свечи открываются по шагам. Открывайте демо-позицию, заранее задавая стоп, тейк и риск. На одной свече, где задеты и стоп, и тейк, тренажёр считает первым стоп — консервативное допущение.</p><div class="tools" id="tl"></div><canvas id="cv" aria-label="Свечной график тренажёра" style="display:block;width:100%;height:340px;border:1px solid var(--bd);border-radius:10px;background:var(--panel-2)"></canvas><p class="cap" id="barInfo"></p><div class="grid"><div><label for="riskPct">Риск на сделку, % баланса</label><input id="riskPct" type="number" min=".1" max="2" step=".1" value="1"></div><div><label for="sd">Стоп: расстояние от входа</label><input id="sd" type="number" min=".01" step=".05" value=".6"></div><div><label for="td">Тейк: расстояние от входа</label><input id="td" type="number" min=".01" step=".05" value="1.2"></div><div><label for="sp">Скорость просмотра</label><select id="sp"><option value="1">1 свеча/с</option><option value="3" selected>3 свечи/с</option><option value="10">10 свечей/с</option></select></div></div><p><button class="btn" id="pl">▶ Старт</button> <button class="btn alt" id="n1">Следующая свеча →</button> <button class="btn alt" id="n10">+10 свечей</button> <button class="btn alt" id="nw">Новый график</button> <button class="btn alt" id="zi">＋ Масштаб</button> <button class="btn alt" id="zo">－ Масштаб</button></p><p><button class="btn" id="by">Открыть Long</button> <button class="btn" id="se" style="background:var(--red);border-color:var(--red);color:#16090b">Открыть Short</button> <button class="btn alt" id="cl">Закрыть по рынку</button> <button class="btn alt" id="resetSim">Сбросить счёт</button></p><div class="score" id="stt" aria-live="polite"></div><pre id="stat"></pre><p class="cap">Расчёты учебные: условная комиссия 0,04% за каждую сторону; спред, проскальзывание и funding не моделируются. Это не торговый сигнал.</p></article>`;
+ $('pl').onclick=()=>{spd=spd?0:+$('sp').value;run()};
+ $('sp').onchange=()=>{if(spd){spd=+$('sp').value;run()}};
+ $('n1').onclick=()=>{spd=0;run();step()};
+ $('n10').onclick=()=>{spd=0;run();for(let i=0;i<10&&ix<D.length-1;i++)step()};
+ $('nw').onclick=()=>{if(pos)closePos(D[ix][3],'закрытие перед новым графиком');sim()};
+ $('zi').onclick=()=>{NB=Math.max(25,NB-15);draw()};
+ $('zo').onclick=()=>{NB=Math.min(150,NB+15);draw()};
+ $('by').onclick=()=>openPos(1);$('se').onclick=()=>openPos(-1);
+ $('cl').onclick=()=>{if(pos)closePos(D[ix][3],'закрыто вручную')};
+ $('resetSim').onclick=()=>{if(!confirm('Сбросить демо-баланс и историю сделок?'))return;clearInterval(T);spd=0;pos=null;bal=10000;tr=[];P.b=bal;P.t=tr;sv();ui();draw()};
+ dr=[];tool='';mkTools();bindCv();ui();draw();
+}
+function run(){clearInterval(T);if(spd)T=setInterval(step,1000/spd);const b=$('pl');if(b)b.textContent=spd?'⏸ Пауза':'▶ Старт'}
+function openPos(dir){
+ if(pos)return;
+ const stop=+$('sd').value,target=+$('td').value,riskPct=+$('riskPct').value,entry=D[ix][3];
+ if(!(stop>0&&target>0&&riskPct>=.1&&riskPct<=2&&bal>0)){
+  $('stt').textContent='Проверьте значения: стоп и тейк > 0, риск от 0,1% до 2%.';
+  return;
+ }
+ const riskCash=bal*riskPct/100,fee=.0004;
+ const qty=riskCash/(stop+entry*fee+(entry-dir*stop)*fee);
+ pos={dir,e:entry,sl:entry-dir*stop,tp:entry+dir*target,q:qty,risk:riskCash,fee};
+ ui();draw();
+}
+function closePos(price,reason){
+ if(!pos)return;
+ const pnl=(price-pos.e)*pos.dir*pos.q-pos.fee*pos.q*(pos.e+price);
+ bal+=pnl;tr.push([pnl,pnl/pos.risk,reason]);pos=null;ui();draw();
+}
+function step(){
+ if(ix>=D.length-1){spd=0;run();return}
+ ix++;
+ const b=D[ix];
+ if(pos){
+  const stopHit=pos.dir>0?b[2]<=pos.sl:b[1]>=pos.sl;
+  const targetHit=pos.dir>0?b[1]>=pos.tp:b[2]<=pos.tp;
+  if(stopHit)closePos(pos.sl,targetHit?'стоп (оба уровня в одной свече)':'стоп');
+  else if(targetHit)closePos(pos.tp,'тейк');
+ }
+ ui();draw();
+ if(ix>=D.length-1){spd=0;run()}
+}
+function ui(){
+ if(!D.length||!$('stt'))return;
+ sv();
+ const c=D[ix][3],w=tr.filter(t=>t[0]>0).length,R=tr.reduce((a,t)=>a+t[1],0);
+ const openPnl=pos?(c-pos.e)*pos.dir*pos.q-pos.fee*pos.q*(pos.e+c):0;
+ $('stt').textContent=pos?`${pos.dir>0?'Long':'Short'} · вход ${pos.e.toFixed(2)} · SL ${pos.sl.toFixed(2)} · TP ${pos.tp.toFixed(2)} · объём ${pos.q.toFixed(3)} · плавающий P/L ${openPnl.toFixed(2)} $`:`Свеча ${ix+1} / ${D.length} · цена закрытия ${c.toFixed(2)} · позиция не открыта`;
+ $('stat').textContent=`Демо-баланс: ${bal.toFixed(2)} $ · Сделок: ${tr.length} · Винрейт: ${tr.length?Math.round(w/tr.length*100):0}% · Результат: ${R.toFixed(2)}R\n`+(tr.slice(-5).reverse().map(t=>`${t[0]>0?'✅':'❌'} ${t[1].toFixed(2)}R · ${t[0].toFixed(2)} $ · ${t[2]||''}`).join('\n')||'Сделок пока нет.');
+ $('barInfo').textContent=`BTCUSDT · условный график · свеча ${ix+1} · ${D[ix][0].toFixed(2)} → ${c.toFixed(2)}`;
+ for(const id of ['riskPct','sd','td'])$(id).disabled=!!pos;
+ $('by').disabled=$('se').disabled=!!pos;
+ $('cl').disabled=!pos;$('nw').disabled=!!pos;
+}
 function draw(){const cv=$('cv');if(!cv)return;const w=cv.clientWidth,h=320,d=devicePixelRatio||1;cv.width=w*d;cv.height=h*d;const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);const N=NB,v=D.slice(Math.max(0,ix-N+1),ix+1);let hi=Math.max(...v.map(b=>b[1])),lo=Math.min(...v.map(b=>b[2]));if(pos){hi=Math.max(hi,pos.tp,pos.sl);lo=Math.min(lo,pos.tp,pos.sl)}const m=(hi-lo)*.05;hi+=m;lo-=m;const y=p=>h*(hi-p)/(hi-lo),bw=(w-46)/(N+2),tc=getComputedStyle(document.body).color;VW={s:Math.max(0,ix-N+1),bw,hi,lo,h};g.font='11px system-ui';
 for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4;g.globalAlpha=.15;g.fillStyle=tc;g.fillRect(0,y(p),w-44,1);g.globalAlpha=.7;g.fillText(p.toFixed(2),w-42,y(p)+4)}g.globalAlpha=1;
 v.forEach((b,i)=>{const x=i*bw+bw/2;g.strokeStyle=g.fillStyle=b[3]>=b[0]?'#26a69a':'#ef5350';g.beginPath();g.moveTo(x,y(b[1]));g.lineTo(x,y(b[2]));g.stroke();g.fillRect(x-bw*.35,y(Math.max(b[0],b[3])),bw*.7,Math.max(1,Math.abs(y(b[0])-y(b[3]))))});
