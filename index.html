@@ -37,7 +37,15 @@ label{display:block;font-size:.86rem;color:var(--mu);margin:10px 0 4px}input,sel
 .gi{border-bottom:1px solid var(--bd);padding:11px 0}.gi b{color:var(--orange)}#gl{margin-top:10px}.tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tools button{border:1px solid var(--bd);background:var(--panel-2);color:var(--tx);padding:7px 11px;border-radius:8px;font:inherit;font-size:.83rem;cursor:pointer}.tools button.on{background:var(--orange);color:#17120c;border-color:var(--orange)}.cap{font-size:.88rem;color:var(--mu)}
 .vc{display:block;text-decoration:none;color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:13px 14px;margin:10px 0;background:var(--panel-2)}.vc b{color:var(--orange)}.vc small{display:block;color:var(--mu)}
 footer{max-width:1120px;margin:auto;padding:0 16px 34px;color:var(--mu);font-size:.82rem}
+.overview-hero{position:relative;overflow:hidden;padding:26px!important;background:linear-gradient(135deg,var(--panel),var(--panel-2))!important}
+.overview-hero:after{content:"";position:absolute;width:220px;height:220px;right:-70px;top:-130px;border:1px solid rgba(255,157,46,.24);border-radius:50%;box-shadow:0 0 70px rgba(255,157,46,.08)}
+.eyebrow{color:var(--orange);font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em}.overview-hero h2{max-width:650px;font-size:2rem;margin:.35rem 0}.overview-hero p{max-width:650px;color:var(--mu)}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}.stat-card{padding:14px;border:1px solid var(--bd);border-radius:12px;background:var(--panel-2)}.stat-card small{display:block;color:var(--mu);margin-bottom:3px}.stat-card b{font-size:1.25rem}.progress-track{height:7px;border-radius:99px;background:var(--bd);overflow:hidden;margin:10px 0}.progress-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--orange),var(--orange-2));transition:width .35s}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.quick-card{border:1px solid var(--bd);border-radius:12px;padding:15px;background:var(--panel-2);cursor:pointer;transition:.16s}.quick-card:hover{transform:translateY(-2px);border-color:rgba(255,157,46,.35)}.quick-card span{display:block;width:34px;height:34px;border-radius:9px;background:rgba(255,157,46,.12);display:grid;place-items:center;margin-bottom:9px}.quick-card b{display:block}.quick-card small{color:var(--mu)}
+.check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.check-grid label{margin:0;padding:9px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--panel-2)}.check-grid input{margin:0 7px 0 0;width:auto;accent-color:var(--orange)}
+.lesson-kicker{display:flex;justify-content:space-between;gap:12px;color:var(--mu);font-size:.82rem;margin-bottom:8px}.lesson-kicker b{color:var(--orange)}
 @media(max-width:760px){header{padding:16px}.brand-mark{width:38px;height:38px}.session-chip{display:none}.layout{display:block;padding:12px 10px 30px}nav{top:0;height:auto;margin:0 -10px 12px;padding:7px 10px;border-bottom:1px solid var(--bd);background:var(--bg);z-index:20}.tabs{flex-direction:row;overflow-x:auto;padding:0;scrollbar-width:none}.tabs button{width:auto;white-space:nowrap;border-radius:999px;padding:8px 12px}.tabs button.on:before{display:none}article,.box{padding:18px 16px;border-radius:13px}h2{font-size:1.35rem}.grid{grid-template-columns:1fr}.pager button{flex:1}.tk{height:32px}}
+@media(max-width:760px){.stat-grid,.quick-grid,.check-grid{grid-template-columns:1fr}.overview-hero h2{font-size:1.55rem}}
 @media(prefers-reduced-motion:reduce){.tk>div{animation:none}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -168,8 +176,48 @@ let cur=0,S={};
 try{S=JSON.parse(localStorage.getItem('smc_strategy')||'{}')}catch(e){}
 const $=id=>document.getElementById(id);
 const tabs=$('tabs'),main=$('main');
-function nav(){tabs.innerHTML='';[...L.map(l=>l.t),'⚙ Моя стратегия','🎮 Тренажёр','🎥 Видео','📖 Словарь','🧠 Тест','📓 Журнал'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=(P.d[i]?'✓ ':'')+t;b.className=i===cur?'on':'';b.onclick=()=>{cur=i;show();scrollTo(0,0)};tabs.appendChild(b)})}
-function show(){clearInterval(T);if(cur<L.length)P.d[cur]=1;sv();nav();if(cur<L.length){main.innerHTML=`<article>${L[cur].h}${DIA[cur]||''}${EX[cur]||''}</article><div class="pager"><button class="btn alt" ${cur?'':'disabled style="opacity:.4"'} onclick="cur--;show();scrollTo(0,0)">← Назад</button><button class="btn" onclick="cur++;show();scrollTo(0,0)">${cur===L.length-1?'К стратегии →':'Далее →'}</button></div>`}else if(cur===L.length)builder();else if(cur===L.length+1)sim();else if(cur===L.length+2)vid();else if(cur===L.length+3)gl();else if(cur===L.length+4)qz();else jr();tabs.querySelector('.on')?.scrollIntoView({inline:'center',block:'nearest'})}
+function nav(){
+ tabs.innerHTML='';
+ const items=['🏠 Обзор',...L.map(l=>l.t),'⚙ Моя стратегия','🎮 Тренажёр','🎥 Видео','📖 Словарь','🧠 Тест','📓 Журнал'];
+ items.forEach((t,i)=>{
+  const b=document.createElement('button');
+  let label=t;
+  if(i>0&&i<=L.length&&P.d[i-1])label='✓ '+t;
+  b.textContent=label;b.className=i===cur?'on':'';
+  b.onclick=()=>{cur=i;show();scrollTo(0,0)};tabs.appendChild(b);
+ });
+}
+function dashboard(){
+ const lessons=Object.keys(P.d||{}).filter(k=>P.d[k]).length;
+ const pct=Math.min(100,Math.round(lessons/L.length*100));
+ const journal=P.j||[];
+ const trades=journal.length,win=trades?journal.filter(x=>x.r>0).length/trades*100:0;
+ const rr=P.qb||0;
+ main.innerHTML=`<article class="overview-hero"><div class="eyebrow">Learning dashboard</div><h2>Добро пожаловать в SMC Academy</h2><p>Собрали структуру рынка, ликвидность, зоны входа и контроль риска в одном рабочем маршруте.</p><div class="progress-track"><i style="width:${pct}%"></i></div><div class="stat-grid"><div class="stat-card"><small>Прогресс курса</small><b>${pct}%</b></div><div class="stat-card"><small>Уроков изучено</small><b>${lessons} / ${L.length}</b></div><div class="stat-card"><small>Лучший тест</small><b>${rr} / ${Q.length}</b></div></div></article>
+ <article><h2>Продолжить обучение</h2><div class="quick-grid"><div class="quick-card" data-go="${Math.max(1,lessons+1)}"><span>01</span><b>Уроки</b><small>Продолжить курс</small></div><div class="quick-card" data-go="${L.length+2}"><span>▶</span><b>Тренажёр</b><small>Практика на графике</small></div><div class="quick-card" data-go="${L.length+5}"><span>✓</span><b>Тест</b><small>Проверить знания</small></div></div></article>
+ <article><h2>Ежедневный контроль риска</h2><div class="check-grid"><label><input type="checkbox" class="daily-check">Сначала проверил старший ТФ</label><label><input type="checkbox" class="daily-check">Есть discount или premium</label><label><input type="checkbox" class="daily-check">Жду sweep и подтверждение</label><label><input type="checkbox" class="daily-check">Стоп и риск рассчитаны заранее</label><label><input type="checkbox" class="daily-check">Нет важных новостей рядом</label><label><input type="checkbox" class="daily-check">Сделка укладывается в дневной лимит</label></div></article>
+ <article><h2>Статистика журнала</h2><div class="stat-grid"><div class="stat-card"><small>Сделок</small><b>${trades}</b></div><div class="stat-card"><small>Винрейт</small><b>${trades?Math.round(win):0}%</b></div><div class="stat-card"><small>Итог в R</small><b>${journal.reduce((a,x)=>a+(+x.r||0),0).toFixed(1)}R</b></div></div></article>`;
+ main.querySelectorAll('.quick-card').forEach(card=>card.onclick=()=>{cur=+card.dataset.go;show();scrollTo(0,0)});
+}
+function show(){
+ clearInterval(T);
+ if(cur>0&&cur<=L.length){P.d[cur-1]=1}
+ sv();nav();
+ if(cur===0)dashboard();
+ else if(cur<=L.length){
+  const lesson=cur-1;
+  main.innerHTML=`<article><div class="lesson-kicker"><span>Курс SMC</span><b>${lesson+1} / ${L.length}</b></div>${L[lesson].h}${DIA[lesson]||''}${EX[lesson]||''}</article><div class="pager"><button class="btn alt">← Назад</button><button class="btn">${lesson===L.length-1?'К стратегии →':'Далее →'}</button></div>`
+  // Replace named targets used in navigation with numeric values without exposing a global index.
+  main.querySelectorAll('.pager button')[0].onclick=()=>{cur=lesson?lesson:0;show();scrollTo(0,0)};
+  main.querySelectorAll('.pager button')[1].onclick=()=>{cur=lesson===L.length-1?L.length+1:lesson+2;show();scrollTo(0,0)};
+ }else if(cur===L.length+1)builder();
+ else if(cur===L.length+2)sim();
+ else if(cur===L.length+3)vid();
+ else if(cur===L.length+4)gl();
+ else if(cur===L.length+5)qz();
+ else jr();
+ tabs.querySelector('.on')?.scrollIntoView({inline:'center',block:'nearest'});
+}
 function builder(){
 const opt=(a,v)=>a.map(x=>`<option ${S[v]===x?'selected':''}>${x}</option>`).join('');
 main.innerHTML=`<article><h2>Конструктор стратегии</h2><p>Заполните параметры, отметьте условия входа. Сайт соберёт торговый план и оценит качество сетапа. Всё сохраняется в вашем браузере.</p>
@@ -384,6 +432,7 @@ window.onresize=draw;
 
 const themeBtn=$('themeBtn');
 try{if(localStorage.getItem('smc_theme')==='light')document.body.classList.add('light')}catch(e){}
+themeBtn.textContent=document.body.classList.contains('light')?'☀':'◐';
 themeBtn.onclick=()=>{document.body.classList.toggle('light');try{localStorage.setItem('smc_theme',document.body.classList.contains('light')?'light':'dark')}catch(e){};
  themeBtn.textContent=document.body.classList.contains('light')?'☀':'◐'};
 
