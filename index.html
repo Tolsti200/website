@@ -50,7 +50,7 @@ footer{max-width:1120px;margin:auto;padding:0 16px 34px;color:var(--mu);font-siz
   <nav><div class="tabs" id="tabs"></div></nav>
   <main id="main"></main>
 </div>
-<footer><p><button class='btn alt' id='ex1'>💾 Сохранить прогресс</button> <button class='btn alt' id='im1'>📂 Загрузить прогресс</button> <button class='btn alt' id='sh1'>🔗 Скопировать ссылку для друга</button></p><textarea id='io' rows='3' style='display:none'></textarea><p id='iom'></p>Материал образовательный и не является инвестиционной рекомендацией. Торговля маржинальными инструментами несёт высокий риск потери капитала. Начинайте с демо-счёта.</footer>
+<footer>Материал образовательный и не является инвестиционной рекомендацией. Торговля маржинальными инструментами несёт высокий риск потери капитала. Начинайте с демо-счёта.</footer>
 <script>
 const L=[
 {t:'1. Основы',h:`<h2>Что такое Smart Money</h2>
@@ -352,10 +352,7 @@ const G=[
 ['Pump and dump','Искусственная накачка малоликвидной монеты с последующим сбросом. Избегайте шиткоинов с низким объёмом.']];
 function gl(){main.innerHTML=`<article><h2>📖 Словарь терминов</h2><input id='q' placeholder='Поиск: sweep, OB, funding...'><div id='gl'></div></article>`;const r=()=>{const q=$('q').value.toLowerCase();$('gl').innerHTML=G.filter(g=>(g[0]+g[1]).toLowerCase().includes(q)).map(g=>`<div class='gi'><b>${g[0]}</b><br>${g[1]}</div>`).join('')||'<p>Ничего не найдено</p>'};$('q').oninput=r;r()}
 const tkd=document.querySelector('.tk>div');tkd.innerHTML+=tkd.innerHTML;
-const io=$('io'),iom=$('iom');
-$('ex1').onclick=async()=>{sv();io.style.display='block';io.value=btoa(unescape(encodeURIComponent(JSON.stringify(P))));try{await navigator.clipboard.writeText(io.value);iom.textContent='Код скопирован. Сохраните его в заметках.'}catch(e){iom.textContent='Скопируйте код из поля и сохраните в заметках.'}};
-$('im1').onclick=()=>{if(io.style.display=='none'||!io.value.trim()){io.style.display='block';io.value='';iom.textContent='Вставьте сохранённый код в поле и нажмите «Загрузить прогресс» ещё раз.';return}try{const d=JSON.parse(decodeURIComponent(escape(atob(io.value.trim()))));P=Object.assign({d:{}},d);if(P.b)bal=P.b;if(P.t)tr=P.t;cur=Math.min(P.c||0,L.length+5);sv();show();iom.textContent='Прогресс загружен.'}catch(e){iom.textContent='Код не подходит. Проверьте, что скопировали его целиком.'}};
-$('sh1').onclick=async()=>{const u=location.href;try{await navigator.clipboard.writeText(u);iom.textContent='Ссылка скопирована: '+u}catch(e){io.style.display='block';io.value=u;iom.textContent='Скопируйте ссылку из поля.'}};const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 EX[0]=ex(`<h3>План на 30 дней</h3><div class='step'><b>1</b><span>Неделя 1: уроки 0–3. Разметьте структуру и ликвидность на 10 разных графиках H1 и H4.</span></div><div class='step'><b>2</b><span>Неделя 2: уроки 4–7. Найдите по 5 OB и FVG на истории и проверьте, что было дальше. Начните тренажёр.</span></div><div class='step'><b>3</b><span>Неделя 3: уроки 8–10. Соберите свою стратегию во вкладке «Моя стратегия», сделайте 30 сделок в тренажёре и записывайте их в журнал.</span></div><div class='step'><b>4</b><span>Неделя 4: пройдите тест, разберите журнал по сетапам. Затем проверьте стратегию на истории в TradingView (режим Bar Replay) на 50–100 сделках.</span></div><p>Только после этого открывайте демо-счёт у брокера или биржи минимум на 2–3 месяца.</p>`);
 const Q=[
 ['Что такое CHoCH?',['Пробой уровня по тренду','Первое закрытие за экстремумом против тренда','Любой фитиль за уровень'],1,'BOS это пробой по тренду, а CHoCH первый слом против тренда.'],
