@@ -37,6 +37,7 @@ label{display:block;font-size:.86rem;color:var(--mu);margin:10px 0 4px}input,sel
 .gi{border-bottom:1px solid var(--bd);padding:11px 0}.gi b{color:var(--orange)}#gl{margin-top:10px}.tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tools button{border:1px solid var(--bd);background:var(--panel-2);color:var(--tx);padding:7px 11px;border-radius:8px;font:inherit;font-size:.83rem;cursor:pointer}.tools button.on{background:var(--orange);color:#17120c;border-color:var(--orange)}.cap{font-size:.88rem;color:var(--mu)}
 .vc{display:block;text-decoration:none;color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:13px 14px;margin:10px 0;background:var(--panel-2)}.vc b{color:var(--orange)}.vc small{display:block;color:var(--mu)}
 footer{max-width:1120px;margin:auto;padding:0 16px 34px;color:var(--mu);font-size:.82rem}
+.footer-inner{border-top:1px solid var(--bd);padding-top:18px;display:flex;justify-content:space-between;gap:16px}.footer-inner b{color:var(--tx)}.footer-note{max-width:720px}
 .overview-hero{position:relative;overflow:hidden;padding:26px!important;background:linear-gradient(135deg,var(--panel),var(--panel-2))!important}
 .overview-hero:after{content:"";position:absolute;width:220px;height:220px;right:-70px;top:-130px;border:1px solid rgba(255,157,46,.24);border-radius:50%;box-shadow:0 0 70px rgba(255,157,46,.08)}
 .eyebrow{color:var(--orange);font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em}.overview-hero h2{max-width:650px;font-size:2rem;margin:.35rem 0}.overview-hero p{max-width:650px;color:var(--mu)}
@@ -45,7 +46,7 @@ footer{max-width:1120px;margin:auto;padding:0 16px 34px;color:var(--mu);font-siz
 .check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.check-grid label{margin:0;padding:9px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--panel-2)}.check-grid input{margin:0 7px 0 0;width:auto;accent-color:var(--orange)}
 .lesson-kicker{display:flex;justify-content:space-between;gap:12px;color:var(--mu);font-size:.82rem;margin-bottom:8px}.lesson-kicker b{color:var(--orange)}
 @media(max-width:760px){header{padding:16px}.brand-mark{width:38px;height:38px}.session-chip{display:none}.layout{display:block;padding:12px 10px 30px}nav{top:0;height:auto;margin:0 -10px 12px;padding:7px 10px;border-bottom:1px solid var(--bd);background:var(--bg);z-index:20}.tabs{flex-direction:row;overflow-x:auto;padding:0;scrollbar-width:none}.tabs button{width:auto;white-space:nowrap;border-radius:999px;padding:8px 12px}.tabs button.on:before{display:none}article,.box{padding:18px 16px;border-radius:13px}h2{font-size:1.35rem}.grid{grid-template-columns:1fr}.pager button{flex:1}.tk{height:32px}}
-@media(max-width:760px){.stat-grid,.quick-grid,.check-grid{grid-template-columns:1fr}.overview-hero h2{font-size:1.55rem}}
+@media(max-width:760px){.stat-grid,.quick-grid,.check-grid{grid-template-columns:1fr}.overview-hero h2{font-size:1.55rem}.footer-inner{display:block}}
 @media(prefers-reduced-motion:reduce){.tk>div{animation:none}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -64,7 +65,7 @@ document.querySelectorAll('#ex1,#im1,#sh1,#io,#iom').forEach(el=>el.remove());
   <nav><div class="tabs" id="tabs"></div></nav>
   <main id="main"></main>
 </div>
-<footer>Материал образовательный и не является инвестиционной рекомендацией. Торговля маржинальными инструментами несёт высокий риск потери капитала. Начинайте с демо-счёта.</footer>
+<footer><div class="footer-inner"><div class="footer-note"><b>© 2026 SMC Academy</b><br>Авторский образовательный проект Tolsti200. Материал не является инвестиционной рекомендацией. Торговля маржинальными инструментами несёт высокий риск потери капитала.</div><div>Начинайте с демо-счёта.</div></div></footer>
 <script>
 const L=[
 {t:'1. Основы',h:`<h2>Что такое Smart Money</h2>
